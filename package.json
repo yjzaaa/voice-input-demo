@@ -1,0 +1,10 @@
+{
+  "name": "voice-input",
+  "version": "0.1.0",
+  "description": "免提语音输入模块 — 纯 TypeScript，零框架/平台依赖",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src"],
+  "keywords": ["voice", "speech-recognition", "vad", "asr"],
+  "license": "MIT"
+}
