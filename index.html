@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceInput Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-100 dark:bg-zinc-950 min-h-screen flex flex-col items-center justify-center p-8">
+  <div class="max-w-lg w-full bg-white dark:bg-zinc-900 rounded-2xl shadow-xl p-8">
+    <h1 class="text-2xl font-semibold tracking-tight text-zinc-800 dark:text-zinc-100 mb-2">🎤 VoiceInput Demo</h1>
+    <p class="text-sm text-zinc-400 mb-6">打开浏览器控制台查看日志。免提开关在页面右下角。</p>
+
+    <label class="text-sm font-medium text-zinc-600 dark:text-zinc-400 block mb-1">输入框（语音识别结果写入这里）</label>
+    <textarea id="input" class="w-full h-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 p-4 text-sm text-zinc-700 dark:text-zinc-300 resize-none" placeholder="语音识别结果会显示在这里..."></textarea>
+
+    <div id="log" class="mt-4 p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-xs text-zinc-400 font-mono max-h-48 overflow-y-auto"></div>
+  </div>
+
+  <script type="module">
+    import { mountVoiceInputUI } from './src/index.ts'
+
+    const input = document.getElementById('input')
+    const log = document.getElementById('log')
+
+    function appendLog(msg) {
+      const d = new Date().toLocaleTimeString()
+      log.innerHTML += `<div>${d} ${msg}</div>`
+      log.scrollTop = log.scrollHeight
+    }
+
+    const host = {
+      config: {
+        getSettings: async () => ({
+          enabled: true,
+          engine: 'webspeech',
+          handsfree: true,
+          vadStopTimeoutMs: 1800,
+          vadMinRecordMs: 500,
+          autoSendEnabled: true,
+        }),
+        onSettingsChanged: (cb) => {
+          window.addEventListener('vm:voice-settings', () => { host.config.getSettings().then(cb) })
+          return () => window.removeEventListener('vm:voice-settings', () => {})
+        },
+      },
+      commitText: async (text) => {
+        input.value += text + '\n'
+        appendLog(`✅ commit: "${text.slice(0, 30)}..."`)
+        return { mode: 'input', message: '已写入输入框' }
+      },
+      sendMessage: async (text) => {
+        appendLog(`🚀 sendMessage: "${text.slice(0, 30)}..."`)
+      },
+      log: (level, msg, ...args) => {
+        console[level](`[VoiceInput] ${msg}`, ...args)
+      },
+    }
+
+    const { orchestrator, unmount } = mountVoiceInputUI(host)
+    appendLog('🎤 语音模块已加载，右下角开启免提')
+
+    window.__orchestrator = orchestrator
+    window.__unmount = unmount
+  </script>
+</body>
+</html>

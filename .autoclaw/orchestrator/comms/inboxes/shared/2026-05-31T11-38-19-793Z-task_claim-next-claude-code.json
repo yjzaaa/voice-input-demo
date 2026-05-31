@@ -1,0 +1,13 @@
+{
+  "id": "msg-claim-next-claude-code-mptphm35",
+  "from": "orchestrator-loop",
+  "to": "shared",
+  "type": "task_claim",
+  "timestamp": "2026-05-31T11:38:19.793Z",
+  "task_id": "next-claude-code",
+  "payload": {
+    "vendor": "claude-code",
+    "priority": "low"
+  },
+  "requires_response": true
+}
